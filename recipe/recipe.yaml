@@ -1,0 +1,57 @@
+schema_version: 1
+
+context:
+  name: tangods-mcmax
+  version: "1.2.1"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://pypi.org/packages/source/${{ name[0] }}/${{ name }}/tangods_mcmax-${{ version }}.tar.gz
+  sha256: 7b8e6b597e2df5e77b3eb20645fd2db56f06474f687e5561aa7bbaa6b4f746da
+
+build:
+  number: 1
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - McMaxTangoDs = mcmax:main
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - setuptools
+    - setuptools-scm
+    - python-build
+    - pip
+  run:
+    - python >=${{ python_min }}
+    - pytango >=10.3
+    - paho-mqtt >=2.0
+
+tests:
+  - python:
+      imports:
+        - mcmax
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - requirements:
+      run:
+        - python ${{ python_min }}.*
+    script:
+      - McMaxTangoDs --help
+
+about:
+  summary: A tango device server to control the microcontrollers in the project MC-MAX
+  license: GPL-3.0-or-later
+  license_file: LICENSE
+  homepage: https://gitlab.com/tango-bartalesi/mc-max-tango-device-server
+
+extra:
+  recipe-maintainers:
+    - A-Barta
